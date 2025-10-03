@@ -3,7 +3,7 @@ from .extensions import ma
 from .models import db
 from .blueprints.customers import customers_bp
 from .blueprints.mechanics import mechanics_bp
-from .blueprints.servicestickets import service_tickets_bp
+from .blueprints.services_tickets import service_tickets_bp
 
 def create_app(config_name):
     app = Flask(__name__)
@@ -12,6 +12,8 @@ def create_app(config_name):
     #intialize extensions
     ma.init_app(app)
     db.init_app(app)
+    limiter.init_app(app)
+    cache.init_app(app)
 
     
     

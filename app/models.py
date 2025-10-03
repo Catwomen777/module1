@@ -3,7 +3,10 @@ from flask_marshmallow import Marshmallow
 from sqlalchemy.orm import DeclarativeBase, relationship, mapped_column, Mapped
 from typing import List
 from sqlalchemy import Integer, String, Float, Date, ForeignKey
-from . import app  # Assuming 'app' is defined in the __init__.py of
+from . import app
+from .extensions import ma
+from .utils import 
+
 
 class Base(DeclarativeBase):
     pass

@@ -8,6 +8,7 @@ from .schemas import mechanic_schema, mechanics_schema
 from app.models import mechanics
 
 @mechanic_bp.route('/mechanics', methods=['POST'])
+@limiter.limit("5 per day")
 def create_mechanic():  
     data = request.get_json()
     schema = MechanicSchema()
@@ -28,6 +29,7 @@ def create_mechanic():
     return schema.jsonify(new_mechanic), 201
 
 @mechanic_bp.route('/mechanics', methods=['GET'])
+@limiter.limit("20 per day")
 def get_mechanics():
     query = select(mechanics)
     mechanics_list = db.session.execute(query).scalars().all()
@@ -37,6 +39,7 @@ def get_mechanics():
 
 @mechanic_bp.route('/mechanics/<int:mechanic_id>', methods=['GET'])
 def get_mechanic(mechanic_id):
+cache.cached(timeout=60)
     mechanic = db.session.get(mechanics, mechanic_id)
     if mechanic:
         return mechanic_schema.jsonify(mechanic), 200
@@ -62,6 +65,7 @@ def update_mechanic(mechanic_id):
     return mechanic_schema.jsonify(mechanic), 200
 
 @mechanic_bp.route('/mechanics/<int:mechanic_id>', methods=['DELETE'])
+@limiter.limit("20 per day")
 def delete_mechanic(mechanic_id):
     mechanic = db.session.get(mechanics, mechanic_id)
     if not mechanic:

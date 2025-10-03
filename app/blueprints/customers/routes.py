@@ -4,8 +4,11 @@ from marshmallow import ValidationError
 from sqlalchemy import select
 from app.models import customer, db
 from . import customers_bp as app
+from extensions limiter import limiter, cache
+
 
 @customer_bp.route('/customers', methods=['POST'])
+@limiter.limit("5 per day")
 def create_customer():
     data = request.get_json()
     schema = CustomerSchema()
@@ -26,6 +29,7 @@ def create_customer():
     return schema.jsonify(new_customer), 201
 
 @customer_bp.route('/customers/<int:customer_id>', methods=['GET'])
+@cache.cached(timeout=20)
 def get_customers():
     def get_customer():
     query = select(customer)
@@ -34,6 +38,7 @@ def get_customers():
     return members_schema.jsonify(members)
 
 @customer_bp.route('/customers/<int:customer_id>', methods=['GET'])
+@cache.cached(timeout=30)
 def get_customer(customer_id):
     customer = db.session.get(Member, member_id)
 
@@ -42,6 +47,7 @@ def get_customer(customer_id):
     return jsonify({"error": "Member not found."}), 404
 
 @customer_bp.route('/customers/<int:customer_id>', methods=['PUT'])
+@limiter.limit("3 per month")
 def update_customer(customer_id):
     customer = db.session.get(customers, customer_id)
     if not customer:
@@ -61,6 +67,7 @@ def update_customer(customer_id):
     return customer_schema.jsonify(customer), 200
 
 @customer_bp.route('/customers/<int:customer_id>', methods=['DELETE'])
+@limiter.limit("3 per month")
 def delete_customer(customer_id):
     customer = db.session.get(customers, customer_id)
     if not customer:
